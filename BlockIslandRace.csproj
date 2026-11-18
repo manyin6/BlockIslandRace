@@ -6,8 +6,8 @@
     <ImplicitUsings>disable</ImplicitUsings>
     <AssemblyName>BlockIslandRace</AssemblyName>
     <RootNamespace>BlockIslandRace</RootNamespace>
-    <Version>1.0.0</Version>
-    <FileVersion>1.0.0.0</FileVersion>
+    <Version>1.0.1</Version>
+    <FileVersion>1.0.1.0</FileVersion>
     <Deterministic>true</Deterministic>
     <OutputPath>bin</OutputPath>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>

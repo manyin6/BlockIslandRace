@@ -1,6 +1,6 @@
 # BlockIslandRace 方块岛
 
-R.E.P.O. 败者赛车的我的世界主题地图（BepInEx 插件，GUID `yue.BlockIslandRace`）。和 [ArenaKeepRacing](https://github.com/manyin6/ArenaKeepRacing) 一起用。
+R.E.P.O. 败者赛车的我的世界主题地图（BepInEx 插件，GUID `yue.BlockIslandRace`，游戏内名称「方块岛」）。和 [ArenaKeepRacing](https://github.com/manyin6/ArenaKeepRacing) 一起用。
 
 参考风格：丛林岛、白沙滩、瀑布、海面、草地上的箱子和床。
 
@@ -40,21 +40,21 @@ R.E.P.O. 败者赛车的我的世界主题地图（BepInEx 插件，GUID `yue.Bl
 
 | 分组 | 选项 | 默认 | 说明 |
 | --- | --- | --- | --- |
-| General | Enabled | true | 总开关 |
-| World | Daylight Sky | true | 天空雾气 + 阳光 |
-| World | Sea / Jungle Islands / Clouds | true | 大海 / 丛林岛 / 云层 |
-| World | Sun Shadows | true | 太阳投影，低配可关 |
-| World | Sea Depth | 60 | 海面在起点下方多少米 |
-| World | Island Distance / Island Spacing | 120 / 170 | 岛离赛道的距离 / 岛之间的间距 |
-| World | Island Block Size | 2 | 远处岛的方块边长（米） |
-| World | Max Islands | 10 | 同时最多几座岛 |
-| World | Fog Start / Fog End | 60 / 520 | 雾的起止距离 |
-| Track | Floating Island Under Track | true | 赛段下的浮空岛 |
-| Track | Retexture Track | true | 赛段换草方块 / 木板贴图 |
-| Track | Parkour Grass Blocks | true | 跑酷块换成草方块 |
-| Track | Start Chest And Bed | true | 起点的箱子和床 |
-| Track | Block Size | 1 | 赛段上方块的边长（米） |
-| Track | Track Tiling Fallback | 1 | 赛段模型不可读时的贴图平铺倍数 |
+| 通用 | 启用 | true | 总开关 |
+| 世界 | 白天天空 | true | 天空雾气 + 阳光 |
+| 世界 | 大海 / 丛林岛 / 云层 | true | 大海 / 丛林岛 / 云层 |
+| 世界 | 太阳投影 | true | 太阳投影，低配可关 |
+| 世界 | 海面深度 | 60 | 海面在起点下方多少米 |
+| 世界 | 岛屿距离 / 岛屿间距 | 120 / 170 | 岛离赛道的距离 / 岛之间的间距 |
+| 世界 | 岛方块大小 | 2 | 远处岛的方块边长（米） |
+| 世界 | 最多岛屿 | 10 | 同时最多几座岛 |
+| 世界 | 雾起始 / 雾结束 | 60 / 520 | 雾的起止距离 |
+| 赛道 | 赛段下浮空岛 | true | 赛段下的浮空岛 |
+| 赛道 | 赛道换贴图 | true | 赛段换草方块 / 木板贴图 |
+| 赛道 | 跑酷草方块 | true | 跑酷块换成草方块 |
+| 赛道 | 起点箱子和床 | true | 起点的箱子和床 |
+| 赛道 | 方块大小 | 1 | 赛段上方块的边长（米） |
+| 赛道 | 贴图平铺 | 1 | 赛段模型不可读时的贴图平铺倍数 |
 
 ## 构建
 

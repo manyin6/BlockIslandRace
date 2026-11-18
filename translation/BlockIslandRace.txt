@@ -1,0 +1,25 @@
+#enable fallback
+BlockIslandRace=方块岛
+方块岛=方块岛
+Enabled=启用
+Daylight Sky=白天天空
+Sea=大海
+Jungle Islands=丛林岛
+Clouds=云层
+Sun Shadows=太阳投影
+Sea Depth=海面深度
+Island Distance=岛屿距离
+Island Spacing=岛屿间距
+Island Block Size=岛方块大小
+Max Islands=最多岛屿
+Fog Start=雾起始
+Fog End=雾结束
+Floating Island Under Track=赛段下浮空岛
+Retexture Track=赛道换贴图
+Parkour Grass Blocks=跑酷草方块
+Start Chest And Bed=起点箱子和床
+Block Size=方块大小
+Track Tiling Fallback=贴图平铺
+General=通用
+World=世界
+Track=赛道

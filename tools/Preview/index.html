@@ -1,0 +1,40 @@
+<!doctype html><html><head><style>html,body{margin:0;background:#000}</style></head><body>
+<script type="module">
+import * as THREE from './three.module.js';
+const W=1280,H=720;
+const params=new URLSearchParams(location.search);
+const view=params.get('v')||'start';
+const r=new THREE.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});
+r.setSize(W,H);document.body.appendChild(r.domElement);
+const fog=new THREE.Color(0.62,0.73,0.79);
+const sc=new THREE.Scene();sc.background=fog;sc.fog=new THREE.Fog(fog,60,520);
+sc.add(new THREE.AmbientLight(0xa0a8b0,1.6));
+const sun=new THREE.DirectionalLight(0xfff4e0,2.2);sun.position.set(-60,120,80);sc.add(sun);
+const loader=new THREE.TextureLoader();const mats={};
+function mat(t){if(mats[t])return mats[t];const tx=loader.load('tex/'+t+'.png');tx.magFilter=THREE.NearestFilter;tx.minFilter=THREE.NearestMipmapNearestFilter;tx.wrapS=tx.wrapT=THREE.RepeatWrapping;tx.colorSpace=THREE.SRGBColorSpace;
+ const m=new THREE.MeshLambertMaterial({map:tx,emissive:t==='Cloud'?0x8a8a8a:0x000000});return mats[t]=m;}
+const data=await (await fetch('scene.json')).json();
+for(const o of data){const g=new THREE.BufferGeometry();
+ // Unity 左手系 → three 右手系：z 取反并翻转三角形
+ const p=o.pos3.slice();for(let i=2;i<p.length;i+=3)p[i]=-p[i];
+ g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(o.uv,2));
+ const idx=[];const groups=[];const ms=[];
+ o.subs.forEach((s,i)=>{const st=idx.length;for(let k=0;k<s.idx.length;k+=3)idx.push(s.idx[k],s.idx[k+2],s.idx[k+1]);g.addGroup(st,s.idx.length,i);ms.push(mat(s.tex));});
+ g.setIndex(idx);g.computeVertexNormals();
+ const m=new THREE.Mesh(g,ms);m.position.set(o.pos[0],o.pos[1],-o.pos[2]);m.rotation.y=-o.rotY;m.scale.setScalar(o.scale);sc.add(m);}
+// 海面
+const wt=loader.load('tex/Water.png');wt.magFilter=THREE.NearestFilter;wt.wrapS=wt.wrapT=THREE.RepeatWrapping;wt.repeat.set(500,500);wt.colorSpace=THREE.SRGBColorSpace;
+const sea=new THREE.Mesh(new THREE.PlaneGeometry(2000,2000),new THREE.MeshPhongMaterial({map:wt,shininess:80,specular:0x667788}));sea.rotation.x=-Math.PI/2;sc.add(sea);
+const cam=new THREE.PerspectiveCamera(70,W/H,0.1,600);
+if(view==='start'){cam.position.set(0.5,62,-8);cam.lookAt(-15,40,150);}
+else if(view==='island'){cam.position.set(30,30,40);cam.lookAt(-20,15,150);}
+else if(view==='side'){cam.position.set(4,61.5,-30);cam.lookAt(-40,35,150);}
+else {cam.position.set(14,66,-22);cam.lookAt(2,58,20);}
+// 低分辨率像素化（REPO 本身就是像素化渲染）
+const rt=new THREE.WebGLRenderTarget(W/2,H/2,{magFilter:THREE.NearestFilter,minFilter:THREE.NearestFilter});
+await new Promise(res=>setTimeout(res,1500));
+r.setRenderTarget(rt);r.render(sc,cam);r.setRenderTarget(null);
+const q=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.MeshBasicMaterial({map:rt.texture}));const s2=new THREE.Scene();s2.add(q);
+r.render(s2,new THREE.OrthographicCamera(-1,1,1,-1,0,1));
+document.title='done';
+</script></body></html>

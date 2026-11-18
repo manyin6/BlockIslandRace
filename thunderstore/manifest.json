@@ -1,0 +1,7 @@
+{
+  "name": "BlockIslandRace",
+  "version_number": "1.0.0",
+  "website_url": "https://github.com/manyin6/BlockIslandRace",
+  "description": "Minecraft-style Block Island theme for the loser race: sky, sea, jungle islands, floating grass-block track. Works with ArenaKeepRacing.",
+  "dependencies": ["BepInEx-BepInExPack-5.4.2100"]
+}

@@ -4,9 +4,25 @@
 >
 > 把赛道变成真正的方块岛。丛林、海滩、海面、漂浮云层、浮空岛、草方块赛道。
 
+[![Download](https://img.shields.io/badge/下载-最新版本-brightgreen?logo=github)](https://github.com/manyin6/BlockIslandRace/releases/latest)
 [![Game](https://img.shields.io/badge/R.E.P.O.-v0.5.1-orange)](https://store.steampowered.com/app/3241660/REPO/)
 [![BepInEx](https://img.shields.io/badge/BepInEx-5-green)](https://github.com/BepInEx/BepInEx)
 [![Compatible](https://img.shields.io/badge/compatible-ArenaKeepRacing-blue)](https://github.com/manyin6/ArenaKeepRacing)
+
+---
+
+## 下载
+
+**直接下载安装包：**
+
+📥 **[Releases 页面 · 下载最新 DLL](https://github.com/manyin6/BlockIslandRace/releases/latest)**
+
+1. 点击上方链接进入 Releases
+2. 下载 `BlockIslandRace.dll`
+3. 放入 `BepInEx/plugins/BlockIslandRace/`
+4. 完全重启游戏
+
+> 纯代码现场生成贴图与场景，**不需要 Unity**。
 
 ---
 
@@ -42,11 +58,12 @@
 ## 安装
 
 1. 安装 **BepInEx 5**
-2. 将 `BlockIslandRace.dll` 放入：
+2. 从 [Releases](https://github.com/manyin6/BlockIslandRace/releases/latest) 下载 `BlockIslandRace.dll`
+3. 将 `BlockIslandRace.dll` 放入：
    ```
    BepInEx/plugins/BlockIslandRace/
    ```
-3. 完全重启游戏
+4. 完全重启游戏
 
 纯代码现场生成贴图与场景，**不需要 Unity**。
 
@@ -90,7 +107,7 @@ dotnet build BlockIslandRace.csproj -c Release
 
 自定义游戏目录：
 ```bash
-dotnet build -c Release -p:GameDir="E:\SteamLibrary\steamapps\common\REPO"
+dotnet build -c Release -p:GameDir="E:\\SteamLibrary\\steamapps\\common\\REPO"
 ```
 
 离线预览：

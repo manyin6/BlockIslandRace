@@ -116,6 +116,8 @@ dotnet build BlockIslandRace.csproj -c Release
 dotnet build -c Release -p:GameDir="E:\\SteamLibrary\\steamapps\\common\\REPO"
 ```
 
+本机没有游戏目录时，会改用 NuGet 参考库（BepInEx 源 + `R.E.P.O.GameLibs.Steam` 0.4.4-ngd.0）。公开参考库目前最新为 0.4.4，与目标游戏 v0.5.1 可能不完全一致。
+
 离线预览：
 ```bash
 cd tools/Preview
@@ -131,6 +133,25 @@ dotnet run -c Release
 - `src/` — BepInEx 插件（Harmony 补丁、材质、场景搭建）
 - `tools/Preview/` — 离线预览工具
 - `thunderstore/` — Thunderstore 打包文件
+
+---
+
+## 可选音效
+
+把 MP3 放到 `BepInEx/plugins/BlockIslandRace/sfx/`（可分子目录）。没有这些文件时，生物仍会出现，只是没有声音。`sfx/` 目录已加入 `.gitignore`，不会随仓库分发音效文件。
+
+---
+
+## 相关模组
+
+- [**ArenaKeepRacing**](https://github.com/manyin6/ArenaKeepRacing) — 败者赛车（当前兼容 1.4.2）
+- [**LoserRacePack**](https://github.com/manyin6/LoserRacePack) — 败者赛车 + 方块岛合包，方便一起开房安装
+
+---
+
+## 许可证
+
+MIT License
 
 ---
 

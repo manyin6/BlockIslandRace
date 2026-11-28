@@ -163,7 +163,6 @@ namespace BlockIslandRace
                     roots.Add(Path.Combine(plugin, "sfx"));
             }
             catch { }
-            roots.Add(@"D:\音效\MC怪物音效");
             foreach (var root in roots)
             {
                 if (!Directory.Exists(root)) continue;

@@ -116,7 +116,7 @@ dotnet build BlockIslandRace.csproj -c Release
 dotnet build -c Release -p:GameDir="E:\\SteamLibrary\\steamapps\\common\\REPO"
 ```
 
-本机没有游戏目录时，会改用 NuGet 参考库（BepInEx 源 + `R.E.P.O.GameLibs.Steam` 0.4.4-ngd.0）。公开参考库目前最新为 0.4.4，与目标游戏 v0.5.1 可能不完全一致。
+本机没有游戏目录时，会改用 NuGet 参考库（BepInEx 源的 `UnityEngine.Modules` 6000.3.17 + `R.E.P.O.GameLibs.Steam` 0.4.4-ngd.0）。游戏程序集公开参考库目前最新为 0.4.4，与目标游戏 v0.5.1 可能不完全一致。
 
 离线预览：
 ```bash

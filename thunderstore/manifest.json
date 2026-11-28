@@ -1,6 +1,6 @@
 {
   "name": "BlockIslandRace",
-  "version_number": "1.3.1",
+  "version_number": "1.3.2",
   "website_url": "https://github.com/manyin6/BlockIslandRace",
   "description": "败者赛车方块岛主题：白天、海、丛林岛、草方块赛道、会追车打人的 MC 生物（不挡路）。可与败者赛车一起用。",
   "dependencies": ["BepInEx-BepInExPack-5.4.2100"]

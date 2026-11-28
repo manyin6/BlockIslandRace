@@ -14,7 +14,7 @@ namespace BlockIslandRace
     {
         public const string PluginGuid = "yue.BlockIslandRace";
         public const string PluginName = "方块岛";
-        public const string PluginVersion = "1.3.1";
+        public const string PluginVersion = "1.3.2";
 
         internal static BlockIslandPlugin Instance;
 

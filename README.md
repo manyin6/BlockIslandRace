@@ -4,7 +4,7 @@
 >
 > 把赛道变成真正的方块岛。丛林、海滩、海面、漂浮云层、浮空岛、草方块赛道，路上会出生物。
 
-[![Version](https://img.shields.io/badge/version-1.3.1-blue)](https://github.com/manyin6/BlockIslandRace/releases)
+[![Version](https://img.shields.io/badge/version-1.3.2-blue)](https://github.com/manyin6/BlockIslandRace/releases)
 [![Download](https://img.shields.io/badge/下载-最新版本-brightgreen?logo=github)](https://github.com/manyin6/BlockIslandRace/releases/latest)
 [![Game](https://img.shields.io/badge/R.E.P.O.-v0.5.1-orange)](https://store.steampowered.com/app/3241660/REPO/)
 [![BepInEx](https://img.shields.io/badge/BepInEx-5-green)](https://github.com/BepInEx/BepInEx)

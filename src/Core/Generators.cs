@@ -7,7 +7,7 @@ namespace BlockIslandRace.Core
     {
         /// <summary>海平面所在的体素层（这一层的底面 = 海面）。</summary>
         public const int Sea = 3;
-        public const int Width = 60;
+        public const int Width = 48;
 
         public static Grid Make(int seed, int maxTop)
         {

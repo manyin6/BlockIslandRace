@@ -9,7 +9,8 @@ namespace BlockIslandRace
 {
     /// <summary>
     /// 「方块岛」：在败者赛车里搭出我的世界风格的场景。
-    /// 全部是本地生成的无碰撞视觉物体，用房间名做种子，联机时每个人看到的一样。
+    /// 岛 / 海 / 云是无碰撞视觉；生物是 trigger。房间名做种子，联机时每个人看到的一样。
+    /// 岛/云/第二座岛不在 ArenaRace.Start 同一帧生成，避免开局主线程卡死。
     /// </summary>
     internal static class BlockWorld
     {
@@ -19,6 +20,7 @@ namespace BlockIslandRace
         private static readonly FieldInfo PieceIndexField = AccessTools.Field(typeof(ArenaRaceTrackPiece), "pieceIndex");
         private static readonly FieldInfo MainCameraField = AccessTools.Field(typeof(EnvironmentDirector), "MainCamera");
         internal static readonly Color FogColor = new Color(0.62f, 0.73f, 0.79f);
+        internal static int Seed => _seed;
 
         private static bool _active;
         private static ArenaRace _race;
@@ -28,12 +30,17 @@ namespace BlockIslandRace
         private static float _seaY;
         private static bool _startDecorDone;
         private static bool _pendingIntroIslands;
+        private static bool _worldReady;
+        private static int _gen;
+        private static int _buildStep; // 0 idle, 1 sea, 2 clouds, 3 islandA, 4 islandB, 5 done
+        private static int _beginFrame;
         private static Vector3 _origin;
         private static Vector3 _originFwd;
 
         private static readonly List<GameObject> IslandObjs = new List<GameObject>();
         private static readonly List<Vector3> TrackPoints = new List<Vector3>();
         private static readonly Dictionary<string, Mesh> BoxMeshes = new Dictionary<string, Mesh>();
+        private static readonly RaycastHit[] GroundHits = new RaycastHit[32];
 
         private static Camera _cam;
         private static float _camFar;
@@ -51,6 +58,9 @@ namespace BlockIslandRace
             _race = race;
             _active = true;
             _startDecorDone = false;
+            _worldReady = false;
+            _gen++;
+            _beginFrame = Time.frameCount;
             Transform origin = race.trackSpawnOrigin != null ? race.trackSpawnOrigin : race.transform;
             _origin = origin.position;
             _originFwd = Flat(origin.forward);
@@ -59,37 +69,28 @@ namespace BlockIslandRace
 
             _root = new GameObject("BlockIsland_World");
             _root.transform.position = Vector3.zero;
+            MobFactory.WarmMeshes();
 
             BlockMats.EnsureShader(FirstMaterial(race.transform));
 
             if (BlockIslandPlugin.Atmosphere.Value) BuildSun();
             if (!BlockMats.Ready)
             {
-                // 还没有可用的材质模板：等第一块赛段注册时再补建
                 _pendingIntroIslands = true;
+                _buildStep = 0;
                 BlockIslandPlugin.Warn("[BlockIsland] no shader yet, world deferred to first track piece.");
                 return;
             }
-            BuildWorld();
-        }
-
-        private static void BuildWorld()
-        {
             _pendingIntroIslands = false;
-            if (BlockIslandPlugin.Sea.Value) BuildSea();
-            if (BlockIslandPlugin.Clouds.Value) BuildClouds();
-            if (BlockIslandPlugin.Islands.Value)
-            {
-                Vector3 right = Vector3.Cross(Vector3.up, _originFwd);
-                float d = BlockIslandPlugin.IslandDistance.Value;
-                SpawnIsland(_origin + _originFwd * (d * 1.1f) + right * (d * 0.85f), _origin, _seed ^ 0x51);
-                SpawnIsland(_origin + _originFwd * (d * 0.3f) - right * (d * 1.25f), _origin, _seed ^ 0x77);
-            }
-            BlockIslandPlugin.Log($"[BlockIsland] world built. seed={_seed} seaY={_seaY:0.0}");
+            _buildStep = 1;
         }
 
         internal static void End()
         {
+            _gen++;
+            _buildStep = 0;
+            _worldReady = false;
+            _pendingIntroIslands = false;
             if (_cam != null)
             {
                 _cam.farClipPlane = _camFar;
@@ -104,18 +105,66 @@ namespace BlockIslandRace
             _active = false;
             IslandObjs.Clear();
             TrackPoints.Clear();
+            MobDirector.End();
         }
 
         internal static void Tick()
         {
             if (!_active) return;
-            if (_race == null || _root == null || ArenaRace.instance == null)
+            // 只用自己的 race 引用：ArenaRace.instance 在 Start 里可能还没挂上，误 End 会把刚建的世界拆掉再重建。
+            if (_race == null || _root == null)
             {
                 End();
                 return;
             }
+            if (_buildStep > 0 && _buildStep < 5 && Time.frameCount > _beginFrame)
+                AdvanceWorld();
             BlockMats.Animate(Time.time);
             if (_clouds != null) _clouds.position += new Vector3(1.6f, 0f, 0.6f) * Time.deltaTime;
+            MobDirector.Tick();
+        }
+
+        private static void AdvanceWorld()
+        {
+            int token = _gen;
+            switch (_buildStep)
+            {
+                case 1:
+                    if (BlockIslandPlugin.Sea.Value) BuildSea();
+                    _buildStep = 2;
+                    break;
+                case 2:
+                    if (BlockIslandPlugin.Clouds.Value) BuildClouds();
+                    _buildStep = 3;
+                    break;
+                case 3:
+                    if (BlockIslandPlugin.Islands.Value)
+                    {
+                        Vector3 right = Vector3.Cross(Vector3.up, _originFwd);
+                        float d = BlockIslandPlugin.IslandDistance.Value;
+                        SpawnIsland(_origin + _originFwd * (d * 1.1f) + right * (d * 0.85f), _origin, _seed ^ 0x51);
+                        _buildStep = 4;
+                    }
+                    else FinishWorld();
+                    break;
+                case 4:
+                    if (BlockIslandPlugin.Islands.Value)
+                    {
+                        Vector3 right = Vector3.Cross(Vector3.up, _originFwd);
+                        float d = BlockIslandPlugin.IslandDistance.Value;
+                        SpawnIsland(_origin + _originFwd * (d * 0.3f) - right * (d * 1.25f), _origin, _seed ^ 0x77);
+                    }
+                    FinishWorld();
+                    break;
+            }
+            if (token != _gen) return;
+        }
+
+        private static void FinishWorld()
+        {
+            _buildStep = 5;
+            _worldReady = true;
+            BlockIslandPlugin.Log($"[BlockIsland] world built. seed={_seed} seaY={_seaY:0.0}");
         }
 
         // ───────────────────────── 赛段 ─────────────────────────
@@ -129,7 +178,11 @@ namespace BlockIslandRace
 
             BlockMats.EnsureShader(FirstMaterial(piece.transform));
             if (!BlockMats.Ready) return;
-            if (_pendingIntroIslands) BuildWorld();
+            if (_pendingIntroIslands)
+            {
+                _pendingIntroIslands = false;
+                if (_buildStep == 0) _buildStep = 1;
+            }
 
             int index = PieceIndexField != null ? (int)PieceIndexField.GetValue(piece) : 0;
             Bounds lb = LocalBounds(piece.transform); // 必须在加任何东西之前算
@@ -140,15 +193,20 @@ namespace BlockIslandRace
 
             if (BlockIslandPlugin.RetextureTrack.Value) RetextureTrack(piece.transform);
             if (BlockIslandPlugin.ParkourBlocks.Value) ParkourToGrass(piece.transform);
-            if (BlockIslandPlugin.FloatingChunks.Value) BuildChunk(marker.transform, lb, index, layer);
+            // 起点赛段同帧不造浮空岛网格；后面的赛段再挂。
+            if (BlockIslandPlugin.FloatingChunks.Value && index > 0)
+                BuildChunk(marker.transform, lb, index, layer);
             if (BlockIslandPlugin.StartDecor.Value && !_startDecorDone)
             {
                 _startDecorDone = true;
                 StartProps(piece.transform, marker.transform, lb, layer);
             }
+            if (BlockIslandPlugin.MobsEnabled.Value)
+                MobDirector.SpawnOnPiece(piece.transform, marker.transform, lb, index, layer, _seed);
 
             TrackPoints.Add(piece.transform.position);
-            if (BlockIslandPlugin.Islands.Value) MaybeIsland(piece.transform, index);
+            if (BlockIslandPlugin.Islands.Value && _worldReady && index > 1)
+                MaybeIsland(piece.transform, index);
         }
 
         private static void RetextureTrack(Transform piece)
@@ -209,10 +267,10 @@ namespace BlockIslandRace
         private static void BuildChunk(Transform marker, Bounds lb, int index, int layer)
         {
             float block = BlockIslandPlugin.BlockSize.Value;
-            int nx = Mathf.Clamp(Mathf.RoundToInt(lb.size.x / block), 1, 64);
-            int nz = Mathf.Clamp(Mathf.RoundToInt(lb.size.z / block), 1, 96);
+            int nx = Mathf.Clamp(Mathf.RoundToInt(lb.size.x / block), 1, 20);
+            int nz = Mathf.Clamp(Mathf.RoundToInt(lb.size.z / block), 1, 28);
             float bx = lb.size.x / nx, bz = lb.size.z / nz;
-            int depth = Mathf.Clamp(Mathf.RoundToInt(Mathf.Min(nx, nz) * 0.8f), 3, 9);
+            int depth = Mathf.Clamp(Mathf.RoundToInt(Mathf.Min(nx, nz) * 0.8f), 3, 5);
             var grid = ChunkGen.Make(nx, nz, depth, _seed ^ (index * 7919 + 13));
             var origin = new V3(lb.min.x, lb.min.y - depth * block - 0.02f, lb.min.z);
             var md = Mesher.Build(grid, origin, new V3(bx, block, bz));
@@ -462,7 +520,7 @@ namespace BlockIslandRace
         }
 
         /// <summary>从上往下打射线，找赛段自己的碰撞体表面（局部坐标）。</summary>
-        private static bool TopPoint(Transform piece, Vector3 local, Bounds lb, out Vector3 hitLocal)
+        internal static bool TopPoint(Transform piece, Vector3 local, Bounds lb, out Vector3 hitLocal)
         {
             hitLocal = Vector3.zero;
             Vector3 from = piece.TransformPoint(new Vector3(local.x, lb.max.y + 3f, local.z));
@@ -473,6 +531,26 @@ namespace BlockIslandRace
             {
                 if (h.collider == null || !h.collider.transform.IsChildOf(piece)) continue;
                 if (UnderKeepRacing(h.collider.transform, piece)) continue;
+                if (IsOurs(h.collider.transform, piece)) continue;
+                if (h.distance < best) { best = h.distance; hitLocal = piece.InverseTransformPoint(h.point); found = true; }
+            }
+            return found;
+        }
+
+        /// <summary>生物贴地：可以站在跑酷块上。生物是 trigger，Ignore 会自动跳过。</summary>
+        internal static bool GroundPoint(Transform piece, Vector3 local, Bounds lb, out Vector3 hitLocal)
+        {
+            hitLocal = Vector3.zero;
+            if (piece == null) return false;
+            float top = lb.max.y + 4f;
+            Vector3 from = piece.TransformPoint(new Vector3(local.x, top, local.z));
+            int hits = Physics.RaycastNonAlloc(from, -piece.up, GroundHits, lb.size.y + 12f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            float best = float.MaxValue;
+            bool found = false;
+            for (int i = 0; i < hits; i++)
+            {
+                var h = GroundHits[i];
+                if (h.collider == null || !h.collider.transform.IsChildOf(piece)) continue;
                 if (h.distance < best) { best = h.distance; hitLocal = piece.InverseTransformPoint(h.point); found = true; }
             }
             return found;

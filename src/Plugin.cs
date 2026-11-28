@@ -1,16 +1,20 @@
+using System.Collections;
 using BepInEx;
 using BepInEx.Configuration;
+using ExitGames.Client.Photon;
 using HarmonyLib;
+using Photon.Pun;
+using Photon.Realtime;
 
 namespace BlockIslandRace
 {
     [BepInPlugin(PluginGuid, PluginName, PluginVersion)]
     [BepInDependency("yue.ArenaKeepRacing", BepInDependency.DependencyFlags.SoftDependency)]
-    public class BlockIslandPlugin : BaseUnityPlugin
+    public class BlockIslandPlugin : BaseUnityPlugin, IOnEventCallback
     {
         public const string PluginGuid = "yue.BlockIslandRace";
         public const string PluginName = "方块岛";
-        public const string PluginVersion = "1.0.1";
+        public const string PluginVersion = "1.3.1";
 
         internal static BlockIslandPlugin Instance;
 
@@ -33,12 +37,16 @@ namespace BlockIslandRace
         internal static ConfigEntry<float> TrackTilingFallback;
         internal static ConfigEntry<float> FogStart;
         internal static ConfigEntry<float> FogEnd;
+        internal static ConfigEntry<bool> MobsEnabled;
+        internal static ConfigEntry<bool> MobSfxOn;
+        internal static ConfigEntry<bool> HurtPlayers;
+        internal static ConfigEntry<string> MobDensity;
 
         private void Awake()
         {
             Instance = this;
             Enabled = Config.Bind("通用", "启用", TakeOld("General", "Enabled", true),
-                "败者赛车换成「方块岛」我的世界主题。纯本地视觉，不改比赛逻辑。");
+                "败者赛车换成「方块岛」我的世界主题。岛海云是视觉，生物不挡路，会追车打人。");
 
             Atmosphere = Config.Bind("世界", "白天天空", TakeOld("World", "Daylight Sky", true),
                 "白天天空色雾气 + 太阳光，替换赛车场原本的暗色环境。");
@@ -74,8 +82,31 @@ namespace BlockIslandRace
                 new ConfigDescription("赛段模型不可读时的贴图平铺倍数。草方块看起来太大就调大，太碎就调小。",
                     new AcceptableValueRange<float>(0.05f, 50f)));
 
+            MobsEnabled = Config.Bind("生物", "启用生物", true,
+                "赛道上刷苦力怕 / 僵尸 / 骷髅 / 末影人 / 铁傀儡 / 村民。触发器不挡路；高速撞击可撞死。苦力怕爆炸会推车并扣血。");
+            MobSfxOn = Config.Bind("生物", "音效", true, "生物的嘶声、爆炸、呻吟等（原创合成，不是 Minecraft 原版音效）。");
+            HurtPlayers = Config.Bind("生物", "生物伤人", true, "打中赛车时扣玩家血。关掉就只推车。");
+            MobDensity = Config.Bind("生物", "密度", "中",
+                new ConfigDescription("每个赛段刷多少生物。", new AcceptableValueList<string>("少", "中", "多", "超多")));
+
             new Harmony(PluginGuid).PatchAll();
             Logger.LogInfo($"{PluginName} {PluginVersion} loaded.");
+        }
+
+        private void Start()
+        {
+            try { PhotonNetwork.AddCallbackTarget(this); } catch { }
+            StartCoroutine(MobSfx.Preload());
+        }
+
+        private void OnDestroy()
+        {
+            try { PhotonNetwork.RemoveCallbackTarget(this); } catch { }
+        }
+
+        public void OnEvent(EventData photonEvent)
+        {
+            MobNet.OnEvent(photonEvent);
         }
 
         private void Update()

@@ -2,8 +2,9 @@
 
 > **R.E.P.O.** 败者赛车专属视觉主题 · GUID `yue.BlockIslandRace`
 >
-> 把赛道变成真正的方块岛。丛林、海滩、海面、漂浮云层、浮空岛、草方块赛道。
+> 把赛道变成真正的方块岛。丛林、海滩、海面、漂浮云层、浮空岛、草方块赛道，路上会出生物。
 
+[![Version](https://img.shields.io/badge/version-1.3.1-blue)](https://github.com/manyin6/BlockIslandRace/releases)
 [![Download](https://img.shields.io/badge/下载-最新版本-brightgreen?logo=github)](https://github.com/manyin6/BlockIslandRace/releases/latest)
 [![Game](https://img.shields.io/badge/R.E.P.O.-v0.5.1-orange)](https://store.steampowered.com/app/3241660/REPO/)
 [![BepInEx](https://img.shields.io/badge/BepInEx-5-green)](https://github.com/BepInEx/BepInEx)
@@ -18,7 +19,7 @@
 📥 **[Releases 页面 · 下载最新 DLL](https://github.com/manyin6/BlockIslandRace/releases/latest)**
 
 1. 点击上方链接进入 Releases
-2. 下载 `BlockIslandRace.dll`
+2. 下载 `BlockIslandRace.dll`（或打包的 zip）
 3. 放入 `BepInEx/plugins/BlockIslandRace/`
 4. 完全重启游戏
 
@@ -30,7 +31,7 @@
 
 专为 [**败者赛车 ArenaKeepRacing**](https://github.com/manyin6/ArenaKeepRacing) 打造的我的世界风格视觉包。
 
-纯本地生成，零碰撞体添加，不影响比赛逻辑。装了就看到完整方块岛，没装的人仍然看原版，可以一起玩。
+纯本地生成。装了就看到完整方块岛和赛道生物，没装的人仍然看原版，可以一起玩。
 
 ---
 
@@ -43,14 +44,15 @@
 - **草方块赛道**：赛段地面换草方块，墙换橡木板
 - **跑酷草方块**：ArenaKeepRacing 的跑酷块变成真正草方块（顶面草、侧面草边、下面泥土）
 - **起点装饰**：箱子 + 床
+- **生物**：赛段上刷苦力怕 / 僵尸 / 骷髅 / 末影人 / 铁傀儡 / 村民。体模按 MC 比例。末影人第一次瞬移时本机屏幕会铺一张巨大像素脸。铁傀儡是实心墙，其余为 trigger。只打当前赛段。起点和第一段不刷。
 
 ---
 
 ## 兼容性
 
 - 仅通过 `ArenaRace.RegisterTrackPiece` Postfix 挂接，并使用 `[HarmonyAfter("yue.ArenaKeepRacing")]` 确保排序
-- 不修改比赛逻辑、赛段编号、终点、排行、皇冠、Photon 事件
-- 所有新增几何**无碰撞体**，不影响物理与射线检测
+- 不修改比赛逻辑、赛段编号、终点、排行、皇冠、Photon 事件 175（生物另用 176）
+- 岛 / 海 / 云 / 箱子床无碰撞体。铁傀儡实心，其余生物 trigger，不把车卡住。
 - 未安装 ArenaKeepRacing 也可单独使用（原版赛道同样变成方块岛）
 
 ---
@@ -71,7 +73,7 @@
 
 ## 联机
 
-纯本地视觉。使用房间名作为种子，所有安装了本模组的玩家看到的岛屿与浮空岛完全一致。未安装玩家仍然看原版画面，互不影响。
+使用房间名作为种子，所有安装了本模组的玩家看到的岛屿、浮空岛和生物刷新一致。击杀 / 爆炸 / 末影瞬移走 Photon 事件 176。未安装玩家仍然看原版画面，看不到生物。
 
 ---
 
@@ -96,6 +98,10 @@
 | 赛道 | 起点箱子和床 | true | 起点装饰 |
 | 赛道 | 方块大小 | 1 | 赛段上方块边长 |
 | 赛道 | 贴图平铺 | 1 | 模型不可读时的平铺倍数 |
+| 生物 | 启用生物 | true | 赛道生物 |
+| 生物 | 音效 | true | 生物音效 |
+| 生物 | 生物伤人 | true | 打中赛车时扣玩家血 |
+| 生物 | 密度 | 中 | 少 2～3 / 中 4～5 / 多 5～7 / 超多 8～10 |
 
 ---
 
@@ -121,6 +127,7 @@ dotnet run -c Release
 ## 目录结构
 
 - `src/Core/` — 与引擎无关的生成代码（像素贴图、体素、网格、岛屿、浮空岛、云、箱子、床）
+- `src/Mobs/` — 赛道生物、音效、jumpscare
 - `src/` — BepInEx 插件（Harmony 补丁、材质、场景搭建）
 - `tools/Preview/` — 离线预览工具
 - `thunderstore/` — Thunderstore 打包文件
